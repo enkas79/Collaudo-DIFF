@@ -41,7 +41,7 @@ jobs:
         run: ruff check .
 
       - name: Esegui test suite (pytest)
-        run: pytest
+        run: python -m pytest
 
   # ==========================================
   # JOB 1: BUILD PER WINDOWS (Installer .exe + Portable .zip)
