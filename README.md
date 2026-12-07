@@ -1,6 +1,13 @@
-# SmartCollaudo PRO v1.0.1
+# SmartCollaudo PRO v1.2.0
 
 Applicazione PyQt6 per analizzare schede di collaudo Word `.docx` e generare report Excel comparativi.
+
+## Novita' v1.2.0
+
+- Implementati i moduli core (`control_key`, `docx_extractor`, `report_builder`, `updater`).
+- Interfaccia PyQt6 completa con stile QSS centralizzato e worker `QThread` asincroni.
+- Supporto PyInstaller (`_MEIPASS`) per `version.txt` e risorse, logging rotativo UTF-8.
+- Test suite completa (`pytest`) e lint (`ruff`) integrati nella pipeline GitHub Actions.
 
 ## Novita' v1.0.1
 

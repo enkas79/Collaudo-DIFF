@@ -1,13 +1,16 @@
-"""Configurazione applicativa, logging e disponibilita' ActiveX/COM."""
+"""Configurazione applicativa, logging rotativo e disponibilita' ActiveX/COM."""
 
 from __future__ import annotations
 
 import logging
 import os
 import platform
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from .version import APP_LOG_DIR_NAME, APP_NAME
+
+DEFAULT_GITHUB_REPOSITORY = "enkas79/Collaudo-DIFF"
 
 
 def resolve_log_file() -> Path:
@@ -24,13 +27,27 @@ def resolve_log_file() -> Path:
 
 
 LOG_FILE = resolve_log_file()
-
-logging.basicConfig(
-    filename=str(LOG_FILE),
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
-)
 logger = logging.getLogger(APP_NAME)
+
+
+def setup_logging(level: int = logging.INFO) -> logging.Logger:
+    """Configura il logger applicativo con rotazione su file UTF-8 (idempotente)."""
+    logger.setLevel(level)
+    if not logger.handlers:
+        formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(name)s - %(message)s")
+        try:
+            handler: logging.Handler = RotatingFileHandler(
+                LOG_FILE,
+                maxBytes=2 * 1024 * 1024,
+                backupCount=3,
+                encoding="utf-8",
+            )
+        except OSError:
+            handler = logging.StreamHandler()
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+    return logger
+
 
 try:
     import win32com.client as win32  # type: ignore
