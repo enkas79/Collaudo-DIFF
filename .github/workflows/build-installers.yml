@@ -1,11 +1,10 @@
-name: Build installers
+name: CI Lint e Test
 
 on:
   push:
     branches:
       - main
     paths:
-      - "version.txt"
       - "smartcollaudo/**"
       - "src/**"
       - "tests/**"
@@ -26,7 +25,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-windows:
+  ci-windows:
     runs-on: windows-latest
 
     steps:
@@ -48,12 +47,3 @@ jobs:
 
       - name: Run tests
         run: pytest
-
-      - name: Build executable
-        run: pyinstaller --noconfirm --windowed --name SmartCollaudo_PRO --paths . --add-data "version.txt;." --add-data "CollaudoPro.png;." src/main.py
-
-      - name: Package artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: SmartCollaudo_PRO-windows
-          path: dist/SmartCollaudo_PRO

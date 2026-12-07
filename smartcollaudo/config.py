@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import platform
+import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -13,10 +14,28 @@ from .version import APP_LOG_DIR_NAME, APP_NAME
 DEFAULT_GITHUB_REPOSITORY = "enkas79/Collaudo-DIFF"
 
 
+def _detect_portable_root() -> Path | None:
+    """Rileva la directory portatile se e' presente il file marcatore portable.txt."""
+    candidates: list[Path] = []
+    if getattr(sys, "frozen", False):
+        candidates.append(Path(sys.executable).resolve().parent)
+    candidates.append(Path.cwd())
+    candidates.append(Path(__file__).resolve().parent.parent)
+
+    for base_dir in candidates:
+        if (base_dir / "portable.txt").is_file():
+            return base_dir
+    return None
+
+
 def resolve_log_file() -> Path:
-    """Restituisce un percorso log stabile, indipendente dalla cartella di avvio."""
-    appdata_dir = os.getenv("APPDATA")
-    log_dir = Path(appdata_dir) / APP_LOG_DIR_NAME if appdata_dir else Path.home() / f".{APP_LOG_DIR_NAME.lower()}"
+    """Restituisce un percorso log stabile, supportando la modalita' portatile (portable.txt)."""
+    portable_root = _detect_portable_root()
+    if portable_root is not None:
+        log_dir = portable_root / "data"
+    else:
+        appdata_dir = os.getenv("APPDATA")
+        log_dir = Path(appdata_dir) / APP_LOG_DIR_NAME if appdata_dir else Path.home() / f".{APP_LOG_DIR_NAME.lower()}"
 
     try:
         log_dir.mkdir(parents=True, exist_ok=True)
