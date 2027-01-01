@@ -13,9 +13,6 @@ on:
 permissions:
   contents: write
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   # ==========================================
   # JOB 0: VERIFICA LINT & TEST
@@ -25,10 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del codice
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Prepara ambiente Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -52,7 +49,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout del codice
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Leggi la versione da version.txt
         shell: bash
@@ -61,7 +58,7 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
       - name: Prepara l'ambiente Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -137,7 +134,7 @@ jobs:
           Compress-Archive -Path $portableRoot -DestinationPath "Output_Portable\SmartCollaudo_PRO_Portable_v${env:VERSION}_win64.zip" -Force
 
       - name: Carica artifact Windows
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-assets-windows
           path: |
@@ -153,7 +150,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del codice
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Leggi la versione da version.txt
         shell: bash
@@ -167,7 +164,7 @@ jobs:
           sudo apt-get install -y imagemagick dpkg-dev
 
       - name: Prepara l'ambiente Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -248,7 +245,7 @@ jobs:
           tar -czf "${PORTABLE_DIR}.tar.gz" -C portable_stage "${PORTABLE_DIR}"
 
       - name: Carica artifact Linux
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-assets-linux
           path: |
@@ -264,7 +261,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del codice
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Leggi la versione da version.txt
         run: |
@@ -272,13 +269,13 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
       - name: Scarica artifact Windows e Linux
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-artifacts
           merge-multiple: true
 
       - name: Pubblica la Release su GitHub
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.VERSION }}
           name: SmartCollaudo PRO v${{ env.VERSION }}
